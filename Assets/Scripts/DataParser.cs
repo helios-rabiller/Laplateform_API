@@ -32,9 +32,9 @@ public class DataParser : MonoBehaviour
     
     void Start()
     {   
-        string json = File.ReadAllText(Application.dataPath + "/DataJSON/rooms.json");
-        JSONData dataparsing = JsonUtility.FromJson<JSONData>(json);
-        Debug.Log($"{dataparsing.exportDate}, {dataparsing.totalRooms}, {dataparsing.rooms[0].id}");
+        // string json = File.ReadAllText(Application.dataPath + "/DataJSON/rooms.json");
+        // JSONData dataparsing = JsonUtility.FromJson<JSONData>(json);
+        // Debug.Log($"{dataparsing.exportDate}, {dataparsing.totalRooms}, {dataparsing.rooms[0].id}");
         // foreach (RoomsData roomsdata in dataparsing.rooms) {
         //     Debug.Log($"{roomsdata.id}, {roomsdata.name}, {roomsdata.capacity}");
         // }
