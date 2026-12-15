@@ -2,6 +2,8 @@ using System;
 using System.IO;
 using UnityEngine;
 
+
+// BESPOKE DATA SERIALIZATION OF THE ROOMS.JSON FILE
 [System.Serializable]
 public class RoomsData
 {
@@ -25,6 +27,45 @@ public class JSONData
     public RoomsData[] rooms;
 }
 
+// BESPOKE DATA SERIALIZATION OF ROOMSTATUSCAMPUS API
+[System.Serializable]
+public class APIBuildingInfo
+{
+    public string id;
+    public string name; 
+}
+
+[System.Serializable]
+public class APIEventInfo
+{
+    public string title;
+    public string start;
+    public string end;
+    public string organizer;
+}
+
+[System.Serializable]
+public class APIRoomsData
+{
+    public string code;
+    public string name;
+    public APIBuildingInfo building;
+    public int floor;
+    public int capacity;
+    public string type;
+    public string status;
+    public APIEventInfo currentEvent;
+    public APIEventInfo nextEvent;
+}
+
+[System.Serializable]
+public class APIData
+{
+    public string timestamp;
+    public string[] filters;
+    public int count;
+    public APIRoomsData[] rooms;
+};
 public class DataParser : MonoBehaviour
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -32,9 +73,9 @@ public class DataParser : MonoBehaviour
     
     void Start()
     {   
-        string json = File.ReadAllText(Application.dataPath + "/DataJSON/rooms.json");
-        JSONData dataparsing = JsonUtility.FromJson<JSONData>(json);
-        Debug.Log($"{dataparsing.exportDate}, {dataparsing.totalRooms}, {dataparsing.rooms[0].id}");
+        // string json = File.ReadAllText(Application.dataPath + "/DataJSON/rooms.json");
+        // JSONData dataparsing = JsonUtility.FromJson<JSONData>(json);
+        // Debug.Log($"{dataparsing.exportDate}, {dataparsing.totalRooms}, {dataparsing.rooms[0].id}");
         // foreach (RoomsData roomsdata in dataparsing.rooms) {
         //     Debug.Log($"{roomsdata.id}, {roomsdata.name}, {roomsdata.capacity}");
         // }
