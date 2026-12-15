@@ -8,7 +8,7 @@ public class WebRequestJSON : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        StartCoroutine(GetRequest("http://localhost:8080/api/v1/rooms?campus=default/")); // -H 'accept: */*'
+        StartCoroutine(GetRequest("http://localhost:8080/api/v1/rooms?campus=default")); // -H 'accept: */*'
     }
 
     IEnumerator GetRequest(string url)
@@ -19,8 +19,12 @@ public class WebRequestJSON : MonoBehaviour
             if (request.result == UnityWebRequest.Result.Success)
             {
                 Debug.Log("Success");
-                string responseString = request.downloadHandler.text;
-                Debug.Log(responseString);
+                // string responseString = request.downloadHandler.text;
+                APIData responseString = JsonUtility.FromJson<APIData>(request.downloadHandler.text);
+                // foreach (APIRoomsData roomsdata in responseString.rooms)
+                // {
+                //     Debug.Log(roomsdata.name);  
+                // }
             }
             else // We take data from JSON
             {
