@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 97ae625f1a864144fb6c9b1cc4cefb68, type: 3}
+  m_Name: RoomStyle
+  m_EditorClassIdentifier: Assembly-CSharp::RoomStyleSO
+  entries:
+  - key: OpenSpace
+    color: {r: 0.95667213, g: 0.9622642, b: 0.013616921, a: 1}
+  - key: Salle de travail
+    color: {r: 0.3, g: 0.8, b: 0.5, a: 1}
+  - key: "Salle de r\xE9union"
+    color: {r: 0.9490196, g: 0.23821254, b: 0.19999999, a: 1}
+  - key: CONFERENCE_ROOM
+    color: {r: 0.8, g: 0.4, b: 0.8, a: 1}
+  unknownColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
