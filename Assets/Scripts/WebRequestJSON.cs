@@ -1,43 +1,109 @@
+using System;
 using System.Collections;
 using System.IO;
 using UnityEngine;
 using UnityEngine.Networking;
 
+// Récupère le JSON brut. Version active : fichier local (rooms.json dans StreamingAssets) a changer pour l'API (commentée plus bas)
 public class WebRequestJSON : MonoBehaviour
 {
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
+    public BuildingConfigSO config;
+
+    public event Action<string> OnJsonReceived;
+    public event Action<string> OnError;
+
+    private bool busy;
+
     void Start()
     {
-        StartCoroutine(GetRequest("http://localhost:8080/api/v1/rooms?campus=default")); // -H 'accept: */*'
+        Refresh();
+        if (config.refreshInterval > 0f) StartCoroutine(AutoRefresh());
     }
 
-    IEnumerator GetRequest(string url)
+    // Branché aussi sur le bouton "Rafraîchir" (via BuildingController.Refresh)
+    public void Refresh()
     {
-        using (UnityWebRequest request = UnityWebRequest.Get(url))
+        if (busy) return;
+
+        // StartCoroutine(GetFromApi());   // version API 
+        StartCoroutine(GetFromJson());     // version JSON
+    }
+
+    private IEnumerator AutoRefresh()
+    {
+        var wait = new WaitForSeconds(config.refreshInterval);
+        while (true)
         {
-            yield return request.SendWebRequest();
-            if (request.result == UnityWebRequest.Result.Success)
-            {
-                Debug.Log("Success");
-                // string responseString = request.downloadHandler.text;
-                APIData responseString = JsonUtility.FromJson<APIData>(request.downloadHandler.text);
-                // foreach (APIRoomsData roomsdata in responseString.rooms)
-                // {
-                //     Debug.Log(roomsdata.name);  
-                // }
-            }
-            else // We take data from JSON
-            {
-                Debug.Log("Failed!");
-                string json = File.ReadAllText(Application.dataPath + "/DataJSON/rooms.json");
-                JSONData dataparsing = JsonUtility.FromJson<JSONData>(json);
-                Debug.Log($"{dataparsing.exportDate}, {dataparsing.totalRooms}, {dataparsing.rooms[0].id}");
-                foreach (RoomsData roomsdata in dataparsing.rooms) {
-                    Debug.Log($"{roomsdata.id}, {roomsdata.name}, {roomsdata.capacity}");
-                }
-            }
+            yield return wait;
+            Refresh();
         }
     }
 
+    // Version JSON Local
+    private IEnumerator GetFromJson()
+    {
+        busy = true;
+        string url = ResolveUrl();
 
-};
+        using (UnityWebRequest request = UnityWebRequest.Get(url))
+        {
+            request.timeout = 10;
+            yield return request.SendWebRequest();
+
+            if (request.result == UnityWebRequest.Result.Success)
+            {
+                OnJsonReceived?.Invoke(request.downloadHandler.text);
+            }
+            else
+            {
+                string msg = $"Échec de lecture ({url}) : {request.error}";
+                Debug.LogWarning(msg);
+                OnError?.Invoke(msg);
+            }
+        }
+        busy = false;
+    }
+
+    private string ResolveUrl()
+    {
+        string source = config.dataSource.Trim();
+        if (source.StartsWith("http://") || source.StartsWith("https://")) return source;
+
+        string path = Path.Combine(Application.streamingAssetsPath, source);
+        if (path.Contains("://")) return path;      // Android / WebGL
+        return new Uri(path).AbsoluteUri;           // Windows / Mac / Linux : file:///...
+    }
+
+    // ---------------------------------------------------------------------
+    // VERSION API (désactivée)
+    // ---------------------------------------------------------------------
+    // private const string apiUrl = "http://localhost:8080/api/v1/rooms?campus=default";
+    //
+    // private IEnumerator GetFromApi()
+    // {
+    //     busy = true;
+    //     using (UnityWebRequest request = UnityWebRequest.Get(apiUrl))
+    //     {
+    //         request.timeout = 5;
+    //         request.SetRequestHeader("accept", "*/*");
+    //         yield return request.SendWebRequest();
+    //
+    //         if (request.result == UnityWebRequest.Result.Success)
+    //         {
+    //             // Le JSON de l'API est au format APIData : voir DataParser.ParseApi (commenté)
+    //             OnJsonReceived?.Invoke(request.downloadHandler.text);
+    //         }
+    //         else
+    //         {
+    //             Debug.LogWarning("API indisponible, bascule sur le JSON local");
+    //             busy = false;
+    //             yield return GetFromJson();
+    //             yield break;
+    //         }
+    //     }
+    //     busy = false;
+    // }
+    //
+    // Détail d'une salle (au clic) : GET {baseUrl}/rooms/{code}
+    // private IEnumerator GetRoomDetail(string code, Action<string> onJson) { ... }
+}
